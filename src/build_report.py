@@ -8,7 +8,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from inject import ANOMALY_TYPES, SEVERITIES, SEVERITY
-from detectors import DETECTORS, GROUP, HYBRID
+from detectors import DETECTORS, GROUP, HYBRIDS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results")
@@ -21,7 +21,7 @@ DESC = {
     "Intermittent Anomaly": "Detection of recurring instability",
     "Seasonal Anomaly": "Ability to distinguish seasonality from degradation",
 }
-METHODS = list(DETECTORS) + [HYBRID]
+METHODS = list(DETECTORS) + list(HYBRIDS)
 GROUPS = ["Baseline", "Statistical Methods", "Hybrid"]
 RED = PatternFill("solid", fgColor="E31B23")
 GREY = PatternFill("solid", fgColor="EDEDED")
@@ -147,6 +147,11 @@ def methodology(wb, dbu, n_runs, thr):
                                "forecasts through test; robust z of residuals."),
         ("Change Point", "PELT (L2 cost, pen = 3 ln n) on de-seasonalised robust-scaled test window; each point "
                          "scored by its segment mean."),
+        ("CUSUM", "Textbook one-sided tabular CUSUM on de-seasonalised robust z (hour-of-day median, history MAD); "
+                  "k = 0.5, z clipped to +/-5, restart after each alarm; decision interval h found by bisection "
+                  "so alarms fire on 1 % of clean hours; score = CUSUM statistic."),
+        ("Robust Z + CUSUM", "Hybrid: max(robust z / its threshold, CUSUM / its threshold); alarms when either "
+                             "fires; final threshold re-calibrated to the same 1 % false-alarm budget."),
         ("Robust Z + Change Point", "Hybrid: max(robust z / its threshold, change-point score / its threshold), i.e. "
                                     "alarms when either component fires; final threshold re-calibrated to the same 1 % "
                                     "false-alarm budget. Runtime = both components."),

@@ -113,19 +113,82 @@ GROUP = {"Dynamic Thresholds": "Baseline", "Robust Z-score": "Baseline",
          "Change Point": "Statistical Methods"}
 
 
-# ---------------------------------------------------------------- Hybrid
-HYBRID = "Robust Z + Change Point"
+# ---------------------------------------------------------------- Statistical 4
+def _cusum_z(train, test, direction, h_tr, h_te, z_clip=5.0):
+    prof = np.array([np.nanmedian(train[h_tr == h]) for h in range(24)])
+    m, s = _mad(train - prof[h_tr])
+    return np.clip(direction * (test - prof[h_te] - m) / s, -z_clip, z_clip)
+
+
+def _cusum_stat(z, k_ref, h):
+    S = np.empty(len(z))
+    acc = 0.0
+    for t, v in enumerate(z):
+        acc = max(0.0, acc + v - k_ref)
+        S[t] = acc
+        if acc > h:          # alarm -> restart (textbook tabular CUSUM)
+            acc = 0.0
+    return S
+
+
+def cusum(train, test, direction, h_tr, h_te, h=np.inf, k_ref=0.5):
+    """Textbook one-sided tabular CUSUM on de-seasonalised robust z:
+        z_t = clip((x_t - hour-of-day median_history - median) / (1.4826 * MAD), +/-5)
+        S_t = max(0, S_(t-1) + direction * z_t - k_ref);  alarm when S_t > h, then S restarts at 0.
+    k_ref = 0.5 targets persistent shifts of ~1 robust sigma. The decision interval h is
+    calibrated on clean windows (calibrate_cusum) so alarms fire on 1 % of clean hours,
+    the same false-alarm budget as the other methods. Score = S_t (value before any restart)."""
+    S = _cusum_stat(_cusum_z(train, test, direction, h_tr, h_te), k_ref, h)
+    return S, S > h
+
+
+def calibrate_cusum(slices, direction, rate=0.01, k_ref=0.5):
+    """Bisection on h so that the alarm rate on clean windows equals `rate`."""
+    zs = [_cusum_z(tr, te, direction, htr, hte) for tr, te, htr, hte in slices]
+    lo, hi = 0.0, 500.0
+    for _ in range(40):
+        h = (lo + hi) / 2
+        r = np.mean(np.concatenate([_cusum_stat(z, k_ref, h) > h for z in zs]))
+        lo, hi = (h, hi) if r > rate else (lo, h)
+    return hi
+
+
+DETECTORS["CUSUM"] = cusum
+GROUP["CUSUM"] = "Statistical Methods"
+
+
+# ---------------------------------------------------------------- Hybrids
+# name -> (spike component, persistent-shift component)
+HYBRIDS = {
+    "Robust Z + Change Point": ("Robust Z-score", "Change Point"),
+    "Robust Z + CUSUM": ("Robust Z-score", "CUSUM"),
+}
+HYBRID = "Robust Z + Change Point"   # kept for backward compatibility
+
+
+def make_hybrid(name, thr, fns=None):
+    """Hybrid of two detectors: each component score is divided by its own calibrated
+    threshold and the hybrid score is the larger of the two, so it alarms when either
+    component would. The hybrid's own threshold is then re-calibrated to the same 1 %
+    false-alarm budget as every other method."""
+    a, b = HYBRIDS[name]
+    fns = fns or DETECTORS
+    fa, fb = fns[a], fns[b]
+    ta, tb = max(thr[a], 1e-6), max(thr[b], 1e-6)
+
+    def f(train, test, direction, h_tr, h_te):
+        sa, _ = fa(train, test, direction, h_tr, h_te)
+        sb, _ = fb(train, test, direction, h_tr, h_te)
+        score = np.maximum(sa / ta, sb / tb)
+        return score, score > 1.0
+    return f
 
 
 def robust_z_change_point(train, test, direction, h_tr, h_te, thr_rz, thr_cp):
-    """Hybrid: Robust Z-score (spikes) OR PELT change point (persistent shifts).
-    Each component score is divided by its own calibrated threshold, and the hybrid score
-    is the larger of the two, so the hybrid alarms when either component would.
-    The hybrid's final threshold is re-calibrated to the same 1 % false-alarm budget."""
-    s_rz, _ = robust_zscore(train, test, direction)
-    s_cp, _ = change_point(train, test, direction, h_tr, h_te)
-    score = np.maximum(s_rz / max(thr_rz, 1e-6), s_cp / max(thr_cp, 1e-6))
-    return score, score > 1.0
+    """Backward-compatible wrapper for the Robust Z + Change Point hybrid."""
+    return make_hybrid(HYBRID, {"Robust Z-score": thr_rz, "Change Point": thr_cp})(
+        train, test, direction, h_tr, h_te)
 
 
-GROUP[HYBRID] = "Hybrid"
+for _h in HYBRIDS:
+    GROUP[_h] = "Hybrid"

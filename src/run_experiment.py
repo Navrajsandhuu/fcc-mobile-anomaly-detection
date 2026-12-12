@@ -16,7 +16,8 @@ import numpy as np
 import pandas as pd
 
 from inject import inject, ANOMALY_TYPES, SEVERITIES, DIRECTION
-from detectors import DETECTORS, HYBRID, robust_z_change_point
+from functools import partial
+from detectors import DETECTORS, HYBRIDS, make_hybrid, cusum, calibrate_cusum
 from metrics import evaluate, cost_cad
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,14 +47,19 @@ def run_series(args):
 
     thr = {}
     for m, f in DETECTORS.items():
+        if m == "CUSUM":
+            continue
         sc = [f(tr, te, d, htr, hte)[0] for tr, te, htr, hte in cal_slices()]
         thr[m] = float(np.quantile(np.concatenate(sc), CAL_Q))
-    # hybrid: components scaled by their own thresholds, then re-calibrated to 1 %
     fns = dict(DETECTORS)
-    fns[HYBRID] = lambda tr, te, d_, htr, hte: robust_z_change_point(
-        tr, te, d_, htr, hte, thr["Robust Z-score"], thr["Change Point"])
-    sc = [fns[HYBRID](tr, te, d, htr, hte)[0] for tr, te, htr, hte in cal_slices()]
-    thr[HYBRID] = float(np.quantile(np.concatenate(sc), CAL_Q))
+    # CUSUM: decision interval h (restart after alarm) tuned to the same 1 % alarm rate
+    thr["CUSUM"] = calibrate_cusum(list(cal_slices()), d, rate=1 - CAL_Q)
+    fns["CUSUM"] = partial(cusum, h=thr["CUSUM"])
+    # hybrids: components scaled by their own thresholds, then re-calibrated to 1 %
+    for h in HYBRIDS:
+        fns[h] = make_hybrid(h, thr, fns)
+        sc = [fns[h](tr, te, d, htr, hte)[0] for tr, te, htr, hte in cal_slices()]
+        thr[h] = float(np.quantile(np.concatenate(sc), CAL_Q))
     fns = {m: f for m, f in fns.items() if methods is None or m in methods}
 
     # ---- evaluation

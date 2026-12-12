@@ -6,23 +6,25 @@ Equal weight over 6 anomaly types x 3 severities (200 runs per cell). Normalised
 
 | Method | Affiliation F1 | AUC-PR | Range F1 | Composite F1 | Mean raw | Avg normalised | Avg rank | Runtime (ms) |
 |---|---|---|---|---|---|---|---|---|
-| Robust Z-score | 0.556 | 0.457 | 0.106 | 0.430 | 0.387 | 0.842 | 1.93 | 0.2 |
-| Robust Z + Change Point | 0.522 | 0.479 | 0.160 | 0.394 | 0.389 | 0.792 | 2.78 | 132.2 |
-| Dynamic Thresholds | 0.536 | 0.409 | 0.084 | 0.386 | 0.354 | 0.654 | 2.82 | 0.1 |
-| Forecast Residuals | 0.472 | 0.354 | 0.074 | 0.316 | 0.304 | 0.348 | 4.51 | 397.2 |
-| Change Point | 0.365 | 0.462 | 0.171 | 0.290 | 0.322 | 0.342 | 4.18 | 279.0 |
-| STL+ Robust z | 0.444 | 0.318 | 0.069 | 0.279 | 0.277 | 0.277 | 4.78 | 153.7 |
+| Robust Z-score | 0.556 | 0.457 | 0.106 | 0.430 | 0.387 | 0.756 | 2.85 | 0.2 |
+| Robust Z + Change Point | 0.522 | 0.479 | 0.160 | 0.394 | 0.389 | 0.728 | 3.74 | 132.2 |
+| Robust Z + CUSUM | 0.589 | 0.435 | 0.093 | 0.451 | 0.392 | 0.707 | 3.22 | 0.7 |
+| Dynamic Thresholds | 0.536 | 0.409 | 0.084 | 0.386 | 0.354 | 0.616 | 3.93 | 0.1 |
+| CUSUM | 0.599 | 0.384 | 0.046 | 0.456 | 0.371 | 0.474 | 4.47 | 0.6 |
+| Change Point | 0.365 | 0.462 | 0.171 | 0.290 | 0.322 | 0.391 | 5.44 | 279.0 |
+| Forecast Residuals | 0.472 | 0.354 | 0.074 | 0.316 | 0.304 | 0.360 | 6.00 | 397.2 |
+| STL+ Robust z | 0.444 | 0.318 | 0.069 | 0.279 | 0.277 | 0.308 | 6.35 | 153.7 |
 
 ## Mean of the 4 metrics by anomaly type (averaged over Low/Medium/High)
 
-| Anomaly type | Dynamic Thresholds | Robust Z-score | STL+ Robust z | Forecast Residuals | Change Point | Robust Z + Change Point |
-|---|---|---|---|---|---|---|
-| Point Anomaly | **0.250** | 0.239 | 0.224 | 0.220 | 0.095 | 0.196 |
-| Sustained Degradation | 0.409 | 0.455 | 0.264 | 0.333 | 0.445 | **0.494** |
-| Gradual Degradation | 0.461 | 0.495 | 0.335 | 0.384 | 0.448 | **0.510** |
-| Level Shift | 0.507 | 0.605 | 0.418 | 0.488 | 0.575 | **0.640** |
-| Intermittent Anomaly | 0.258 | **0.272** | 0.250 | 0.240 | 0.199 | 0.257 |
-| Seasonal Anomaly | 0.237 | **0.257** | 0.174 | 0.159 | 0.169 | 0.234 |
+| Anomaly type | Dynamic Thresholds | Robust Z-score | STL+ Robust z | Forecast Residuals | Change Point | CUSUM | Robust Z + Change Point | Robust Z + CUSUM |
+|---|---|---|---|---|---|---|---|---|
+| Point Anomaly | **0.250** | 0.239 | 0.224 | 0.220 | 0.095 | 0.124 | 0.196 | 0.212 |
+| Sustained Degradation | 0.409 | 0.455 | 0.264 | 0.333 | 0.445 | **0.502** | 0.494 | 0.484 |
+| Gradual Degradation | 0.461 | 0.495 | 0.335 | 0.384 | 0.448 | **0.549** | 0.510 | 0.524 |
+| Level Shift | 0.507 | 0.605 | 0.418 | 0.488 | 0.575 | **0.652** | 0.640 | 0.643 |
+| Intermittent Anomaly | 0.258 | **0.272** | 0.250 | 0.240 | 0.199 | 0.193 | 0.257 | 0.251 |
+| Seasonal Anomaly | 0.237 | **0.257** | 0.174 | 0.159 | 0.169 | 0.205 | 0.234 | 0.238 |
 
 ## Runtime under equal conditions
 
@@ -30,9 +32,11 @@ The runtime column above was measured inside the parallel benchmark runs, and th
 
 | Method | Runtime (ms / series) | Cost (CAD / 1k runs, 1 DBU/h) |
 |---|---|---|
-| Dynamic Thresholds | 0.08 | 0.00002 |
-| Robust Z-score | 0.11 | 0.00002 |
-| STL+ Robust z | 78.77 | 0.01759 |
-| Forecast Residuals | 30.35 | 0.00678 |
-| Change Point | 145.48 | 0.03249 |
-| Robust Z + Change Point | 136.79 | 0.03055 |
+| Dynamic Thresholds | 0.06 | 0.00001 |
+| Robust Z-score | 0.05 | 0.00001 |
+| STL+ Robust z | 78.66 | 0.01757 |
+| Forecast Residuals | 29.91 | 0.00668 |
+| Change Point | 135.49 | 0.03026 |
+| CUSUM | 0.56 | 0.00013 |
+| Robust Z + Change Point | 135.09 | 0.03017 |
+| Robust Z + CUSUM | 0.60 | 0.00013 |

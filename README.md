@@ -2,7 +2,7 @@
 
 Implements the *Models* sheet: 6 injected anomaly types x 3 severities (Low / Medium / High KPI
 percentages) x 5 detectors (Dynamic Thresholds, Robust Z-score, STL + Robust z, Forecast
-Residuals, Change Point), scored with Affiliation-Based F1, AUC-PR, Range-Based F1,
+Residuals, Change Point) plus a Robust Z + Change Point hybrid, scored with Affiliation-Based F1, AUC-PR, Range-Based F1,
 Composite F1 and Runtime / Cost, on real FCC Measuring Broadband America **mobile** data.
 
 ## Pipeline
@@ -15,6 +15,7 @@ curl -O https://data.fcc.gov/download/measuring-mobile-broadband-performance/dat
 unzip fcc_mba_mobile_data-2022.zip && cd ../../src
 python3 build_series.py                 # -> data/series_hourly.csv (hourly KPIs, 4 groups)
 python3 run_experiment.py --dbu-per-hour 1.0   # -> results/per_run_results.csv
+# (add a method later without re-running the rest: --methods "Robust Z + Change Point")
 python3 build_report.py 1.0             # -> results/FCC_Mobile_Anomaly_Detection_Results.xlsx
 ```
 
@@ -26,7 +27,7 @@ python3 build_report.py 1.0             # -> results/FCC_Mobile_Anomaly_Detectio
 | `src/detectors.py` | The 5 detectors (common `score` interface) |
 | `src/metrics.py` | Affiliation F1, AUC-PR, Range-based F1, Composite F1, cost |
 | `src/run_experiment.py` | Calibration + evaluation loop (multiprocessing) |
-| `src/build_report.py` | Excel table in the sheet's layout + breakdown sheets |
+| `src/build_report.py` | Excel table in the sheet's layout + breakdown sheets + `RESULTS.md` |
 
 See the *Methodology* sheet of the workbook for the full protocol and assumptions.
 
@@ -39,3 +40,5 @@ See the *Methodology* sheet of the workbook for the full protocol and assumption
   windows of the same series (1 % false-alarm budget). AUC-PR is threshold-free.
 * Cost uses `0.804 CAD x DBU/h x seconds / 3600`; DBU/h depends on your Databricks cluster
   (default 1.0 - change with `--dbu-per-hour`).
+
+Headline numbers: see [RESULTS.md](RESULTS.md).

@@ -111,3 +111,21 @@ DETECTORS = {
 GROUP = {"Dynamic Thresholds": "Baseline", "Robust Z-score": "Baseline",
          "STL+ Robust z": "Statistical Methods", "Forecast Residuals": "Statistical Methods",
          "Change Point": "Statistical Methods"}
+
+
+# ---------------------------------------------------------------- Hybrid
+HYBRID = "Robust Z + Change Point"
+
+
+def robust_z_change_point(train, test, direction, h_tr, h_te, thr_rz, thr_cp):
+    """Hybrid: Robust Z-score (spikes) OR PELT change point (persistent shifts).
+    Each component score is divided by its own calibrated threshold, and the hybrid score
+    is the larger of the two, so the hybrid alarms when either component would.
+    The hybrid's final threshold is re-calibrated to the same 1 % false-alarm budget."""
+    s_rz, _ = robust_zscore(train, test, direction)
+    s_cp, _ = change_point(train, test, direction, h_tr, h_te)
+    score = np.maximum(s_rz / max(thr_rz, 1e-6), s_cp / max(thr_cp, 1e-6))
+    return score, score > 1.0
+
+
+GROUP[HYBRID] = "Hybrid"

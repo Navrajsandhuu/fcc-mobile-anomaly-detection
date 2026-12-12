@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from inject import inject, ANOMALY_TYPES, SEVERITIES, DIRECTION
-from detectors import DETECTORS
+from detectors import DETECTORS, HYBRID, robust_z_change_point
 from metrics import evaluate, cost_cad
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,21 +32,29 @@ def windows(n, k, rng):
 
 
 def run_series(args):
-    group, kpi, x, hours, n_cal, n_eval, seed, dbu = args
+    group, kpi, x, hours, n_cal, n_eval, seed, dbu, methods = args
     warnings.filterwarnings("ignore")
     d = DIRECTION[kpi]
     rng = np.random.default_rng(seed)
     cal_w, eval_w = windows(len(x), n_cal, rng), windows(len(x), n_eval, rng)
 
     # ---- threshold calibration on clean windows
+    def cal_slices():
+        for w in cal_w:
+            yield (x[w:w + N_TRAIN], x[w + N_TRAIN:w + N_TRAIN + N_TEST],
+                   hours[w:w + N_TRAIN], hours[w + N_TRAIN:w + N_TRAIN + N_TEST])
+
     thr = {}
     for m, f in DETECTORS.items():
-        sc = []
-        for w in cal_w:
-            tr, te = x[w:w + N_TRAIN], x[w + N_TRAIN:w + N_TRAIN + N_TEST]
-            htr, hte = hours[w:w + N_TRAIN], hours[w + N_TRAIN:w + N_TRAIN + N_TEST]
-            sc.append(f(tr, te, d, htr, hte)[0])
+        sc = [f(tr, te, d, htr, hte)[0] for tr, te, htr, hte in cal_slices()]
         thr[m] = float(np.quantile(np.concatenate(sc), CAL_Q))
+    # hybrid: components scaled by their own thresholds, then re-calibrated to 1 %
+    fns = dict(DETECTORS)
+    fns[HYBRID] = lambda tr, te, d_, htr, hte: robust_z_change_point(
+        tr, te, d_, htr, hte, thr["Robust Z-score"], thr["Change Point"])
+    sc = [fns[HYBRID](tr, te, d, htr, hte)[0] for tr, te, htr, hte in cal_slices()]
+    thr[HYBRID] = float(np.quantile(np.concatenate(sc), CAL_Q))
+    fns = {m: f for m, f in fns.items() if methods is None or m in methods}
 
     # ---- evaluation
     rows = []
@@ -58,7 +66,7 @@ def run_series(args):
                 # same anomaly placement for every severity -> severity is the only change
                 r = np.random.default_rng([seed, wi, ti])
                 xi, lab = inject(te, hte, tr, htr, kpi, kind, sev, r)
-                for m, f in DETECTORS.items():
+                for m, f in fns.items():
                     t0 = time.perf_counter()
                     score, _ = f(tr, xi, d, htr, hte)
                     pred = score > thr[m]
@@ -80,6 +88,8 @@ def main():
                     help="DBU consumption rate of the cluster (Databricks); cost = 0.804 CAD x DBU/h x s / 3600")
     ap.add_argument("--procs", type=int, default=os.cpu_count())
     ap.add_argument("--seed", type=int, default=2022)
+    ap.add_argument("--methods", nargs="+", default=None,
+                    help="only run these methods and merge them into the existing results file")
     a = ap.parse_args()
 
     s = pd.read_csv(DATA, parse_dates=["ts"])
@@ -89,13 +99,17 @@ def main():
         hours = df.ts.dt.hour.values
         for ki, k in enumerate(KPIS):
             x = df[k].interpolate(limit_direction="both").values.astype(float)
-            jobs.append((g, k, x, hours, a.n_cal, a.n_eval, a.seed * 100 + gi * 10 + ki, a.dbu_per_hour))
+            jobs.append((g, k, x, hours, a.n_cal, a.n_eval, a.seed * 100 + gi * 10 + ki, a.dbu_per_hour, a.methods))
     t0 = time.time()
     with Pool(a.procs) as p:
         out = p.map(run_series, jobs)
     df = pd.DataFrame([r for rows in out for r in rows])
     os.makedirs(OUT, exist_ok=True)
-    df.to_csv(os.path.join(OUT, "per_run_results.csv"), index=False)
+    path = os.path.join(OUT, "per_run_results.csv")
+    if a.methods and os.path.exists(path):
+        old = pd.read_csv(path)
+        df = pd.concat([old[~old.method.isin(a.methods)], df], ignore_index=True)
+    df.to_csv(path, index=False)
     print(f"{len(df)} detector runs in {time.time() - t0:.0f}s")
 
 

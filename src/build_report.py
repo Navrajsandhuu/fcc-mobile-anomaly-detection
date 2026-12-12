@@ -215,6 +215,16 @@ def write_results_md(summ, agg):
     for a, r in t.loc[ANOMALY_TYPES].iterrows():
         best = r.idxmax()
         lines.append(f"| {a} | " + " | ".join(f"**{v:.3f}**" if k == best else f"{v:.3f}" for k, v in r.items()) + " |")
+    rt = os.path.join(RES, "runtime_single_process.csv")
+    if os.path.exists(rt):
+        r = pd.read_csv(rt, index_col=0)
+        lines += ["", "## Runtime under equal conditions", "",
+                  "The runtime column above was measured inside the parallel benchmark runs, and the hybrid "
+                  "was run separately under lighter CPU load, so it is not comparable across methods. Median "
+                  "single-process timing on the same 14-day windows (National DL_THP & Latency, 30 windows):", "",
+                  "| Method | Runtime (ms / series) | Cost (CAD / 1k runs, 1 DBU/h) |", "|---|---|---|"]
+        for m, row in r.iterrows():
+            lines.append(f"| {m} | {row.iloc[0]:.2f} | {row.iloc[1]:.5f} |")
     open(os.path.join(RES, "..", "RESULTS.md"), "w").write("\n".join(lines) + "\n")
 
 

@@ -1,0 +1,7 @@
+,"runtime_ms (median, single process)",cost CAD per 1k runs (1 DBU/h)
+Dynamic Thresholds,0.08,2e-05
+Robust Z-score,0.11,2e-05
+STL+ Robust z,78.77,0.01759
+Forecast Residuals,30.35,0.00678
+Change Point,145.48,0.03249
+Robust Z + Change Point,136.79,0.03055

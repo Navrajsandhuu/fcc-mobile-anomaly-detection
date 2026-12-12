@@ -1,0 +1,91 @@
+anomaly,method,severity,Affiliation-Based F1,AUC-PR,Range-Based F1,Composite F1,runtime_ms,cost_cad_per_1k
+Gradual Degradation,Change Point,High,0.6318,0.7913,0.3389,0.6246,249.3743,0.0557
+Gradual Degradation,Change Point,Low,0.3273,0.6073,0.0783,0.2753,293.3006,0.0655
+Gradual Degradation,Change Point,Medium,0.4271,0.7146,0.1613,0.401,271.8043,0.0607
+Gradual Degradation,Dynamic Thresholds,High,0.6884,0.6769,0.0168,0.6426,0.0525,0.0
+Gradual Degradation,Dynamic Thresholds,Low,0.6205,0.4851,0.0129,0.5235,0.0525,0.0
+Gradual Degradation,Dynamic Thresholds,Medium,0.664,0.5961,0.014,0.5926,0.0723,0.0
+Gradual Degradation,Forecast Residuals,High,0.6066,0.554,0.0337,0.5406,398.8575,0.0891
+Gradual Degradation,Forecast Residuals,Low,0.5127,0.4235,0.011,0.402,396.0686,0.0885
+Gradual Degradation,Forecast Residuals,Medium,0.5553,0.4915,0.0161,0.4665,384.0923,0.0858
+Gradual Degradation,Robust Z-score,High,0.7877,0.7002,0.062,0.7756,0.2935,0.0001
+Gradual Degradation,Robust Z-score,Low,0.5818,0.4892,0.014,0.5136,0.2321,0.0001
+Gradual Degradation,Robust Z-score,Medium,0.7078,0.6102,0.0274,0.6763,0.3157,0.0001
+Gradual Degradation,STL+ Robust z,High,0.5189,0.4262,0.0138,0.4276,155.4095,0.0347
+Gradual Degradation,STL+ Robust z,Low,0.4929,0.3857,0.0098,0.3704,155.1243,0.0346
+Gradual Degradation,STL+ Robust z,Medium,0.5269,0.4086,0.0116,0.4269,148.6675,0.0332
+Intermittent Anomaly,Change Point,High,0.3864,0.3781,0.2869,0.2849,255.2946,0.057
+Intermittent Anomaly,Change Point,Low,0.1361,0.0782,0.035,0.0356,294.1176,0.0657
+Intermittent Anomaly,Change Point,Medium,0.2418,0.2423,0.1401,0.1396,268.8384,0.06
+Intermittent Anomaly,Dynamic Thresholds,High,0.5016,0.4114,0.2902,0.3431,0.1179,0.0
+Intermittent Anomaly,Dynamic Thresholds,Low,0.3085,0.1241,0.0459,0.0728,0.0944,0.0
+Intermittent Anomaly,Dynamic Thresholds,Medium,0.3891,0.2691,0.1511,0.1941,0.0936,0.0
+Intermittent Anomaly,Forecast Residuals,High,0.501,0.4023,0.2999,0.3472,401.7661,0.0897
+Intermittent Anomaly,Forecast Residuals,Low,0.2693,0.1185,0.0408,0.0579,396.819,0.0886
+Intermittent Anomaly,Forecast Residuals,Medium,0.3255,0.2704,0.1075,0.1346,392.0843,0.0876
+Intermittent Anomaly,Robust Z-score,High,0.5649,0.4651,0.3534,0.4179,0.1856,0.0
+Intermittent Anomaly,Robust Z-score,Low,0.2726,0.1309,0.0521,0.0742,0.1454,0.0
+Intermittent Anomaly,Robust Z-score,Medium,0.3435,0.3006,0.1241,0.161,0.226,0.0001
+Intermittent Anomaly,STL+ Robust z,High,0.5407,0.4055,0.3252,0.3765,146.1507,0.0326
+Intermittent Anomaly,STL+ Robust z,Low,0.2761,0.1191,0.0381,0.0532,154.4567,0.0345
+Intermittent Anomaly,STL+ Robust z,Medium,0.3436,0.2756,0.1067,0.1391,151.0595,0.0337
+Level Shift,Change Point,High,0.7135,0.9491,0.4695,0.7186,301.0923,0.0672
+Level Shift,Change Point,Low,0.4137,0.8283,0.0938,0.432,282.2838,0.063
+Level Shift,Change Point,Medium,0.5559,0.9001,0.2494,0.5796,286.3736,0.064
+Level Shift,Dynamic Thresholds,High,0.6581,0.7238,0.0239,0.7181,0.0538,0.0
+Level Shift,Dynamic Thresholds,Low,0.6355,0.6319,0.01,0.6291,0.0725,0.0
+Level Shift,Dynamic Thresholds,Medium,0.6615,0.6855,0.014,0.6898,0.1132,0.0
+Level Shift,Forecast Residuals,High,0.6893,0.6999,0.0598,0.7185,394.9783,0.0882
+Level Shift,Forecast Residuals,Low,0.5634,0.6153,0.009,0.5653,408.3792,0.0912
+Level Shift,Forecast Residuals,Medium,0.6222,0.6628,0.0169,0.6362,397.6494,0.0888
+Level Shift,Robust Z-score,High,0.8414,0.8765,0.1433,0.8439,0.255,0.0001
+Level Shift,Robust Z-score,Low,0.6933,0.7218,0.0121,0.7086,0.1512,0.0
+Level Shift,Robust Z-score,Medium,0.7776,0.8156,0.0363,0.7864,0.1705,0.0
+Level Shift,STL+ Robust z,High,0.5427,0.5915,0.0108,0.5654,157.4901,0.0352
+Level Shift,STL+ Robust z,Low,0.5333,0.5676,0.008,0.5298,156.2518,0.0349
+Level Shift,STL+ Robust z,Medium,0.5365,0.5816,0.0092,0.5421,150.339,0.0336
+Point Anomaly,Change Point,High,0.2661,0.117,0.0979,0.0941,264.7426,0.0591
+Point Anomaly,Change Point,Low,0.1418,0.0201,0.007,0.0079,310.8095,0.0694
+Point Anomaly,Change Point,Medium,0.2131,0.0637,0.0569,0.0534,282.2854,0.063
+Point Anomaly,Dynamic Thresholds,High,0.5541,0.3593,0.2875,0.2817,0.052,0.0
+Point Anomaly,Dynamic Thresholds,Low,0.3879,0.0834,0.0383,0.038,0.112,0.0
+Point Anomaly,Dynamic Thresholds,Medium,0.4638,0.2099,0.1495,0.146,0.2126,0.0
+Point Anomaly,Forecast Residuals,High,0.5166,0.3317,0.2572,0.2523,407.9623,0.0911
+Point Anomaly,Forecast Residuals,Low,0.3405,0.0731,0.0292,0.028,406.1462,0.0907
+Point Anomaly,Forecast Residuals,Medium,0.3999,0.1971,0.1076,0.1046,396.7536,0.0886
+Point Anomaly,Robust Z-score,High,0.5328,0.4029,0.2993,0.2917,0.1496,0.0
+Point Anomaly,Robust Z-score,Low,0.3256,0.0904,0.0373,0.0356,0.188,0.0
+Point Anomaly,Robust Z-score,Medium,0.3848,0.2375,0.115,0.1118,0.1654,0.0
+Point Anomaly,STL+ Robust z,High,0.542,0.3287,0.2847,0.2799,154.9878,0.0346
+Point Anomaly,STL+ Robust z,Low,0.3407,0.0729,0.0328,0.0314,151.8437,0.0339
+Point Anomaly,STL+ Robust z,Medium,0.3861,0.2057,0.091,0.0878,156.9129,0.035
+Seasonal Anomaly,Change Point,High,0.2981,0.3423,0.1644,0.2023,275.5182,0.0615
+Seasonal Anomaly,Change Point,Low,0.1503,0.1396,0.0377,0.054,296.9372,0.0663
+Seasonal Anomaly,Change Point,Medium,0.2044,0.239,0.0866,0.1086,274.3441,0.0613
+Seasonal Anomaly,Dynamic Thresholds,High,0.4484,0.3685,0.175,0.3232,0.0517,0.0
+Seasonal Anomaly,Dynamic Thresholds,Low,0.2961,0.1573,0.0377,0.1026,0.1134,0.0
+Seasonal Anomaly,Dynamic Thresholds,Medium,0.3672,0.2635,0.0962,0.2053,0.1109,0.0
+Seasonal Anomaly,Forecast Residuals,High,0.3703,0.267,0.1274,0.203,403.7239,0.0902
+Seasonal Anomaly,Forecast Residuals,Low,0.2427,0.0863,0.0168,0.04,384.2268,0.0858
+Seasonal Anomaly,Forecast Residuals,Medium,0.269,0.1638,0.0457,0.0812,402.6145,0.0899
+Seasonal Anomaly,Robust Z-score,High,0.5093,0.4248,0.214,0.3868,0.1925,0.0
+Seasonal Anomaly,Robust Z-score,Low,0.2719,0.1635,0.0413,0.104,0.1645,0.0
+Seasonal Anomaly,Robust Z-score,Medium,0.3589,0.2945,0.1046,0.2106,0.1455,0.0
+Seasonal Anomaly,STL+ Robust z,High,0.3878,0.2735,0.1344,0.2209,154.7644,0.0346
+Seasonal Anomaly,STL+ Robust z,Low,0.2479,0.1058,0.0233,0.0502,151.3849,0.0338
+Seasonal Anomaly,STL+ Robust z,Medium,0.2916,0.1798,0.0608,0.1068,155.0027,0.0346
+Sustained Degradation,Change Point,High,0.6561,0.7729,0.4465,0.6014,259.6657,0.058
+Sustained Degradation,Change Point,Low,0.3338,0.4864,0.0877,0.2202,284.2331,0.0635
+Sustained Degradation,Change Point,Medium,0.4737,0.6389,0.2468,0.3787,270.4966,0.0604
+Sustained Degradation,Dynamic Thresholds,High,0.7254,0.5665,0.0795,0.5945,0.0528,0.0
+Sustained Degradation,Dynamic Thresholds,Low,0.5993,0.3014,0.0248,0.3549,0.1132,0.0
+Sustained Degradation,Dynamic Thresholds,Medium,0.6789,0.4495,0.0431,0.4957,0.1342,0.0
+Sustained Degradation,Forecast Residuals,High,0.6581,0.4283,0.1027,0.5129,386.4056,0.0863
+Sustained Degradation,Forecast Residuals,Low,0.488,0.2363,0.019,0.2341,394.5218,0.0881
+Sustained Degradation,Forecast Residuals,Medium,0.5699,0.3418,0.0388,0.3636,395.9953,0.0884
+Sustained Degradation,Robust Z-score,High,0.7961,0.6554,0.1801,0.7274,0.2292,0.0001
+Sustained Degradation,Robust Z-score,Low,0.5531,0.3266,0.0289,0.3531,0.2688,0.0001
+Sustained Degradation,Robust Z-score,Medium,0.698,0.5165,0.0594,0.5669,0.2072,0.0
+Sustained Degradation,STL+ Robust z,High,0.5412,0.3286,0.0404,0.3554,160.5837,0.0359
+Sustained Degradation,STL+ Robust z,Low,0.4617,0.196,0.0172,0.1984,150.946,0.0337
+Sustained Degradation,STL+ Robust z,Medium,0.4765,0.263,0.0239,0.264,155.285,0.0347
